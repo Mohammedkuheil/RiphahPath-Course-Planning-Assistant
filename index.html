@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RiphahPath — Course Planning Assistant (HCI Prototype)</title>
+  <style>
+    :root {
+      --navy: #0F172A;
+      --sapphire: #2563EB;
+      --sapphire-dark: #1D4ED8;
+      --sapphire-bg: #EFF6FF;
+      --emerald: #059669;
+      --emerald-bg: #ECFDF5;
+      --crimson: #DC2626;
+      --crimson-bg: #FEF2F2;
+      --amber: #D97706;
+      --amber-bg: #FFFBEB;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --radius: 12px;
+      --font-scale: 1;
+    }
+
+    body.high-contrast {
+      --bg: #FFFFFF;
+      --card: #FFFFFF;
+      --text: #000000;
+      --muted: #1E293B;
+      --border: #0F172A;
+      --sapphire: #0033CC;
+    }
+
+    body.large-text {
+      --font-scale: 1.13;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-size: calc(15px * var(--font-scale));
+      line-height: 1.5;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.25);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--sapphire);
+      color: #fff;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #93C5FD;
+    }
+
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, input, textarea {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      background: #FFFFFF;
+      color: var(--navy);
+    }
+
+    .top-select {
+      background: #1E293B;
+      color: #FFFFFF;
+      border: 1px solid #3B82F6;
+      font-weight: 600;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13.5px;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary { background: var(--sapphire); color: #fff; }
+    .btn-primary:hover { background: var(--sapphire-dark); }
+    .btn-emerald { background: var(--emerald); color: #fff; }
+    .btn-emerald:hover { opacity: 0.92; }
+    .btn-outline { background: transparent; border: 1px solid #475569; color: #fff; }
+    .btn-outline:hover { background: rgba(255,255,255,0.1); }
+    .btn-ghost { background: var(--sapphire-bg); color: var(--sapphire); border: 1px solid #BFDBFE; }
+    .btn-danger { background: var(--crimson-bg); color: var(--crimson); border: 1px solid #FECACA; }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 265px 1fr;
+      min-height: calc(100vh - 68px);
+    }
+
+    @media (max-width: 920px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    .sidebar {
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .nav-item {
+      text-align: start;
+      background: transparent;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 42px;
+    }
+
+    .nav-item:hover { background: #F1F5F9; }
+    .nav-item.active {
+      background: var(--sapphire);
+      color: #FFFFFF;
+    }
+
+    .main {
+      padding: 24px;
+      max-width: 1180px;
+      width: 100%;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .screen-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .screen-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pill-blue { background: var(--sapphire-bg); color: var(--sapphire); }
+    .pill-green { background: var(--emerald-bg); color: var(--emerald); }
+    .pill-red { background: var(--crimson-bg); color: var(--crimson); }
+    .pill-amber { background: var(--amber-bg); color: var(--amber); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+
+    .kpi-val {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 6px 0;
+    }
+
+    .alert-box {
+      padding: 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      border-left: 5px solid var(--crimson);
+      background: var(--crimson-bg);
+      color: #7F1D1D;
+    }
+
+    .alert-box.resolved {
+      border-left-color: var(--emerald);
+      background: var(--emerald-bg);
+      color: #065F46;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .slot-clash {
+      background: var(--crimson-bg);
+      color: var(--crimson);
+      font-weight: 700;
+      border: 1.5px solid var(--crimson);
+      border-radius: 6px;
+      padding: 6px;
+    }
+
+    .slot-ok {
+      background: var(--sapphire-bg);
+      color: var(--navy);
+      font-weight: 600;
+      border: 1px solid #BFDBFE;
+      border-radius: 6px;
+      padding: 6px;
+    }
+
+    .slot-fixed {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      font-weight: 700;
+      border: 1.5px solid var(--emerald);
+      border-radius: 6px;
+      padding: 6px;
+    }
+
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .star-btn {
+      font-size: 24px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #CBD5E1;
+      padding: 2px 4px;
+    }
+    .star-btn.selected { color: #F59E0B; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 540px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">RP</div>
+      <div>
+        <div class="brand-title" id="ui-brand-title">RiphahPath — Course Planning Assistant</div>
+        <div class="brand-sub" id="ui-brand-sub">Author: Mohammed Hazem Hamed Kuheil (SAP ID: 71593) • Public Portfolio Edition</div>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <select id="profileSelect" class="top-select" aria-label="Select Student Profile"></select>
+      <button class="btn btn-outline" id="langToggle" onclick="toggleLang()">EN | العربية</button>
+      <button class="btn btn-ghost" onclick="openAddModal()" id="btn-add-student">+ Student &amp; Slot</button>
+      <button class="btn btn-emerald" onclick="goScreen(13)" id="btn-feedback-top">★ Feedback</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebarNav" aria-label="Prototype Screens"></nav>
+    <main class="main">
+      <div id="screenContainer"></div>
+      <div class="footer-nav">
+        <button class="btn btn-ghost" id="prevBtn" onclick="prevScreen()">← Previous</button>
+        <span class="pill pill-blue" id="stepIndicator">Screen 01 / 13</span>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextScreen()">Next →</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal: Add Custom Student & Lecture Slot -->
+  <div class="modal-backdrop" id="addModal">
+    <div class="modal-card">
+      <h3 style="margin-bottom:10px; color:var(--navy);" id="modal-title">Add Demo Student &amp; Lecture Slot</h3>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:14px;" id="modal-desc">
+        Create a custom student profile or test live schedule conflict detection immediately.
+      </p>
+      <div style="display:grid; gap:10px;">
+        <input type="text" id="newName" placeholder="Student Name (e.g., Sample Student 08)" />
+        <div class="grid-2" style="gap:10px;">
+          <input type="text" id="newSap" placeholder="Student ID (e.g., 70008)" />
+          <input type="text" id="newMajor" placeholder="Program (e.g., Sem 4 Software Eng.)" />
+        </div>
+        <div class="grid-2" style="gap:10px;">
+          <input type="text" id="newCourse1" placeholder="Course 1 (e.g., SE-321 HCI)" />
+          <input type="text" id="newCourse2" placeholder="Clashing Course 2 (e.g., CS-312 OS)" />
+        </div>
+        <div class="grid-2" style="gap:10px;">
+          <select id="newDay">
+            <option value="Monday">Monday</option>
+            <option value="Tuesday">Tuesday</option>
+            <option value="Wednesday">Wednesday</option>
+            <option value="Thursday">Thursday</option>
+            <option value="Friday">Friday</option>
+          </select>
+          <select id="newTime">
+            <option value="08:30 AM">08:30 AM – 10:00 AM</option>
+            <option value="10:00 AM" selected>10:00 AM – 11:30 AM</option>
+            <option value="01:00 PM">01:00 PM – 02:30 PM</option>
+            <option value="02:30 PM">02:30 PM – 04:00 PM</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button class="btn btn-danger" onclick="resetDemoData()">Reset Defaults</button>
+        <button class="btn btn-ghost" onclick="closeAddModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveNewStudent()">Save &amp; Switch</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const DEFAULT_PROFILES = [
+    {
+      id: "71593",
+      name: "Mohammed Hazem Hamed Kuheil",
+      role: "Project Author • Year 2, Sem 4 • Software Engineering",
+      age: 20,
+      completed: 51,
+      total: 132,
+      cgpa: "3.42",
+      adherence: "92%",
+      conflict: {
+        c1: "SE-321 (Human-Computer Interaction)",
+        c2: "CS-312 (Operating Systems)",
+        day: "Monday",
+        time: "10:00 AM",
+        beforeText: "Sec A • Mon/Wed 10:00–11:30 AM",
+        afterText: "Sec C • Tue/Thu 11:30 AM–01:00 PM",
+        resolvedDay: "Tuesday",
+        resolvedTime: "11:30 AM"
+      },
+      courses: [
+        { code: "SE-321", title: "Human-Computer Interaction", ar: "التفاعل بين الإنسان والحاسوب", cr: 3, day: "Monday", time: "10:00 AM", load: "Moderate" },
+        { code: "CS-312", title: "Operating Systems", ar: "نظم التشغيل", cr: 4, day: "Monday", time: "10:00 AM", load: "Intensive", clashing: true },
+        { code: "SE-302", title: "Software Design & Architecture", ar: "تصميم وهندسة البرمجيات", cr: 3, day: "Wednesday", time: "01:00 PM", load: "Moderate" },
+        { code: "CS-231", title: "Database Systems", ar: "نظم قواعد البيانات", cr: 4, day: "Thursday", time: "08:30 AM", load: "Moderate" }
+      ]
+    },
+    {
+      id: "70001",
+      name: "Participant 01 (SE Cohort)",
+      role: "Research Sample • Year 2, Sem 4 • Software Engineering",
+      age: 20,
+      completed: 51,
+      total: 132,
+      cgpa: "3.35",
+      adherence: "89%",
+      conflict: {
+        c1: "SE-302 (Software Design & Architecture)",
+        c2: "CS-231 (Database Systems)",
+        day: "Wednesday",
+        time: "01:00 PM",
+        beforeText: "Sec B • Wed 01:00–02:30 PM",
+        afterText: "Sec D • Fri 10:00–11:30 AM",
+        resolvedDay: "Friday",
+        resolvedTime: "10:00 AM"
+      },
+      courses: [
+        { code: "SE-302", title: "Software Design & Architecture", ar: "تصميم وهندسة البرمجيات", cr: 3, day: "Wednesday", time: "01:00 PM", load: "Moderate" },
+        { code: "CS-231", title: "Database Systems", ar: "نظم قواعد البيانات", cr: 4, day: "Wednesday", time: "01:00 PM", load: "Moderate", clashing: true },
+        { code: "SE-321", title: "Human-Computer Interaction", ar: "التفاعل بين الإنسان والحاسوب", cr: 3, day: "Monday", time: "08:30 AM", load: "Moderate" },
+        { code: "MT-302", title: "Probability & Statistics", ar: "الاحتمالات والإحصاء", cr: 3, day: "Thursday", time: "10:00 AM", load: "Light" }
+      ]
+    },
+    {
+      id: "70002",
+      name: "Participant 02 (SE Cohort)",
+      role: "Research Sample • Year 2, Sem 4 • Software Engineering",
+      age: 20,
+      completed: 54,
+      total: 132,
+      cgpa: "3.51",
+      adherence: "94%",
+      conflict: {
+        c1: "CS-312 (Operating Systems)",
+        c2: "MT-302 (Probability & Statistics)",
+        day: "Tuesday",
+        time: "08:30 AM",
+        beforeText: "Sec A • Tue 08:30–10:00 AM",
+        afterText: "Sec C • Thu 02:30–04:00 PM",
+        resolvedDay: "Thursday",
+        resolvedTime: "02:30 PM"
+      },
+      courses: [
+        { code: "CS-312", title: "Operating Systems", ar: "نظم التشغيل", cr: 4, day: "Tuesday", time: "08:30 AM", load: "Intensive" },
+        { code: "MT-302", title: "Probability & Statistics", ar: "الاحتمالات والإحصاء", cr: 3, day: "Tuesday", time: "08:30 AM", load: "Light", clashing: true },
+        { code: "SE-321", title: "Human-Computer Interaction", ar: "التفاعل بين الإنسان والحاسوب", cr: 3, day: "Wednesday", time: "10:00 AM", load: "Moderate" },
+        { code: "CS-231", title: "Database Systems", ar: "نظم قواعد البيانات", cr: 4, day: "Friday", time: "01:00 PM", load: "Moderate" }
+      ]
+    },
+    {
+      id: "70003",
+      name: "Participant 03 (SE Cohort)",
+      role: "Research Sample • Year 2, Sem 4 • Software Engineering",
+      age: 22,
+      completed: 48,
+      total: 132,
+      cgpa: "3.18",
+      adherence: "86%",
+      conflict: {
+        c1: "SE-321 (Human-Computer Interaction)",
+        c2: "SE-302 (Software Design & Architecture)",
+        day: "Thursday",
+        time: "11:30 AM",
+        beforeText: "Sec B • Thu 11:30 AM–01:00 PM",
+        afterText: "Sec A • Mon 02:30–04:00 PM",
+        resolvedDay: "Monday",
+        resolvedTime: "02:30 PM"
+      },
+      courses: [
+        { code: "SE-321", title: "Human-Computer Interaction", ar: "التفاعل بين الإنسان والحاسوب", cr: 3, day: "Thursday", time: "11:30 AM", load: "Moderate" },
+        { code: "SE-302", title: "Software Design & Architecture", ar: "تصميم وهندسة البرمجيات", cr: 3, day: "Thursday", time: "11:30 AM", load: "Moderate", clashing: true },
+        { code: "CS-312", title: "Operating Systems", ar: "نظم التشغيل", cr: 4, day: "Tuesday", time: "10:00 AM", load: "Intensive" },
+        { code: "HS-205", title: "Technical Report Writing", ar: "الكتابة التقنية", cr: 3, day: "Wednesday", time: "08:30 AM", load: "Light" }
+      ]
+    },
+    {
+      id: "70004",
+      name: "Participant 04 (SE Cohort)",
+      role: "Research Sample • Year 2, Sem 4 • Software Engineering",
+      age: 20,
+      completed: 51,
+      total: 132,
+      cgpa: "3.28",
+      adherence: "84%",
+      conflict: {
+        c1: "CS-231 (Database Systems)",
+        c2: "HS-205 (Technical Writing)",
+        day: "Monday",
+        time: "02:30 PM",
+        beforeText: "Sec A • Mon 02:30–04:00 PM",
+        afterText: "Sec B • Wed 08:30–10:00 AM",
+        resolvedDay: "Wednesday",
+        resolvedTime: "08:30 AM"
+      },
+      courses: [
+        { code: "CS-231", title: "Database Systems", ar: "نظم قواعد البيانات", cr: 4, day: "Monday", time: "02:30 PM", load: "Moderate" },
+        { code: "HS-205", title: "Technical Writing", ar: "الكتابة التقنية", cr: 3, day: "Monday", time: "02:30 PM", load: "Light", clashing: true },
+        { code: "SE-321", title: "Human-Computer Interaction", ar: "التفاعل بين الإنسان والحاسوب", cr: 3, day: "Tuesday", time: "01:00 PM", load: "Moderate" },
+        { code: "SE-302", title: "Software Design", ar: "تصميم البرمجيات", cr: 3, day: "Thursday", time: "10:00 AM", load: "Moderate" }
+      ]
+    },
+    {
+      id: "70005",
+      name: "Participant 05 (SE Cohort)",
+      role: "Research Sample • Year 2, Sem 4 • Software Engineering",
+      age: 20,
+      completed: 51,
+      total: 132,
+      cgpa: "3.31",
+      adherence: "88%",
+      conflict: {
+        c1: "SE-321 (Human-Computer Interaction)",
+        c2: "SE-341 (Web Engineering)",
+        day: "Wednesday",
+        time: "10:00 AM",
+        beforeText: "Sec A • Wed 10:00–11:30 AM",
+        afterText: "Sec B • Fri 01:00–02:30 PM",
+        resolvedDay: "Friday",
+        resolvedTime: "01:00 PM"
+      },
+      courses: [
+        { code: "SE-321", title: "Human-Computer Interaction", ar: "التفاعل بين الإنسان والحاسوب", cr: 3, day: "Wednesday", time: "10:00 AM", load: "Moderate" },
+        { code: "SE-341", title: "Web Engineering", ar: "هندسة الويب", cr: 3, day: "Wednesday", time: "10:00 AM", load: "Moderate", clashing: true },
+        { code: "CS-312", title: "Operating Systems", ar: "نظم التشغيل", cr: 4, day: "Monday", time: "08:30 AM", load: "Intensive" },
+        { code: "CS-231", title: "Database Systems", ar: "نظم قواعد البيانات", cr: 4, day: "Thursday", time: "01:00 PM", load: "Moderate" }
+      ]
+    },
+    {
+      id: "70006",
+      name: "Participant 06 (Sem 2 SE)",
+      role: "Research Sample • Year 1, Sem 2 • Software Engineering",
+      age: 22,
+      completed: 18,
+      total: 132,
+      cgpa: "3.25",
+      adherence: "90%",
+      conflict: {
+        c1: "CS-102 (Object-Oriented Programming)",
+        c2: "MT-104 (Discrete Structures)",
+        day: "Tuesday",
+        time: "10:00 AM",
+        beforeText: "Sec B • Tue 10:00–11:30 AM",
+        afterText: "Sec C • Thu 08:30–10:00 AM",
+        resolvedDay: "Thursday",
+        resolvedTime: "08:30 AM"
+      },
+      courses: [
+        { code: "CS-102", title: "Object-Oriented Programming", ar: "البرمجة كائنية التوجه", cr: 4, day: "Tuesday", time: "10:00 AM", load: "Intensive" },
+        { code: "MT-104", title: "Discrete Structures", ar: "الهياكل المتقطعة", cr: 3, day: "Tuesday", time: "10:00 AM", load: "Moderate", clashing: true },
+        { code: "SE-101", title: "Intro to Software Engineering", ar: "مقدمة في هندسة البرمجيات", cr: 3, day: "Monday", time: "08:30 AM", load: "Light" },
+        { code: "EN-102", title: "Communication Skills", ar: "مهارات التواصل", cr: 3, day: "Wednesday", time: "01:00 PM", load: "Light" }
+      ]
+    },
+    {
+      id: "70007",
+      name: "Participant 07 (Sem 2 Marketing)",
+      role: "Research Sample • Y
